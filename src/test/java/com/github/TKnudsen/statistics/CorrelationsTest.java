@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
 
+import org.apache.commons.math3.exception.DimensionMismatchException;
 import org.junit.Test;
 
 public class CorrelationsTest {
@@ -36,8 +37,27 @@ public class CorrelationsTest {
 
 	@Test
 	public void differentSizesThrow() {
-		assertThrows(IllegalArgumentException.class,
+		assertThrows(DimensionMismatchException.class,
 				() -> Correlations.pearson(Arrays.asList(1.0, 2.0, 3.0), Arrays.asList(1.0, 2.0)));
+	}
+
+	@Test
+	public void differentLengthArraysThrow() {
+		assertThrows(DimensionMismatchException.class,
+				() -> Correlations.pearson(new double[] { 1, 2, 3 }, new double[] { 1, 2 }));
+	}
+
+	@Test
+	public void minimumSizeBelowThreeThrows() {
+		assertThrows(IllegalArgumentException.class,
+				() -> Correlations.compute(Arrays.asList(1.0, 2.0, 3.0), Arrays.asList(1.0, 2.0, 3.0), 2));
+	}
+
+	@Test
+	public void nullArrayYieldsNaNInsteadOfThrowing() {
+		assertTrue(Double.isNaN(Correlations.compute(null, B)));
+		assertTrue(Double.isNaN(Correlations.pearson(A, null)));
+		assertTrue(Double.isNaN(Correlations.spearman((double[]) null, (double[]) null)));
 	}
 
 	@Test

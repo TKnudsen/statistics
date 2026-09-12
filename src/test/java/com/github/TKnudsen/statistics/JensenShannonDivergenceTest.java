@@ -1,6 +1,7 @@
 package com.github.TKnudsen.statistics;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -37,6 +38,19 @@ public class JensenShannonDivergenceTest {
 				+ 0.5 * KullbackLeiblerDivergence.getKullbackLeiblerDivergence(Q, m, true);
 
 		assertEquals(expected, JensenShannonDivergence.jensenShannonDivergence(P, Q), 1e-12);
+	}
+
+	@Test
+	public void nullArgumentYieldsNaN() {
+		assertTrue(Double.isNaN(JensenShannonDivergence.jensenShannonDivergence(null, Q)));
+		assertTrue(Double.isNaN(JensenShannonDivergence.jensenShannonDivergence(P, null)));
+	}
+
+	@Test
+	public void lengthMismatchThrows() {
+		assertThrows(IllegalArgumentException.class,
+				() -> JensenShannonDivergence.jensenShannonDivergence(new double[] { 0.5, 0.5 },
+						new double[] { 0.3, 0.3, 0.4 }));
 	}
 
 }

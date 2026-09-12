@@ -17,7 +17,18 @@ package com.github.TKnudsen.statistics;
  */
 public class JensenShannonDivergence {
 
+	/**
+	 * @return the Jensen-Shannon divergence between {@code a} and {@code b}, or
+	 *         {@link Double#NaN} if either array is null
+	 * @throws IllegalArgumentException if the arrays differ in length
+	 */
 	public static double jensenShannonDivergence(double[] a, double[] b) {
+		if (a == null || b == null)
+			return Double.NaN;
+
+		if (a.length != b.length)
+			throw new IllegalArgumentException("JensenShannonDivergence: given arrays have different length");
+
 		double[] mean = new double[a.length];
 
 		for (int i = 0; i < mean.length; i++)

@@ -46,23 +46,12 @@ public class GiniCoefficient {
 	 *         is empty or all its values are zero (nothing to distribute)
 	 */
 	public static double getGiniCoefficient(Collection<Double> histogram) {
-		int n = histogram.size();
-		if (n == 0)
-			return Double.NaN;
+		double[] array = new double[histogram.size()];
+		int i = 0;
+		for (double value : histogram)
+			array[i++] = value;
 
-		double numerator = 0;
-		double sum = 0;
-
-		for (double i : histogram) {
-			for (double j : histogram)
-				numerator += Math.abs(i - j);
-			sum += i;
-		}
-
-		if (sum == 0)
-			return Double.NaN;
-
-		return numerator / (2 * n * sum);
+		return getGiniCoefficient(array);
 	}
 
 }

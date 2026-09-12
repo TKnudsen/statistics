@@ -19,7 +19,7 @@ package com.github.TKnudsen.statistics;
  */
 public class KullbackLeiblerDivergence {
 
-	private static double zeroReplacement = 0.00001;
+	private static final double ZERO_REPLACEMENT = 0.00001;
 
 	/**
 	 * @param handleZeroToInfinityProblem if true, a zero probability is replaced
@@ -38,15 +38,15 @@ public class KullbackLeiblerDivergence {
 		for (int i = 0; i < o1.length; ++i) {
 			double a = o1[i];
 			if (handleZeroToInfinityProblem) {
-				if (a >= 0.0 && a <= zeroReplacement)
-					a = zeroReplacement;
+				if (a >= 0.0 && a <= ZERO_REPLACEMENT)
+					a = ZERO_REPLACEMENT;
 			} else if (a == 0.0)
 				return Double.POSITIVE_INFINITY;
 
 			double b = o2[i];
 			if (handleZeroToInfinityProblem) {
-				if (b >= 0.0 && b <= zeroReplacement)
-					b = zeroReplacement;
+				if (b >= 0.0 && b <= ZERO_REPLACEMENT)
+					b = ZERO_REPLACEMENT;
 			} else if (b == 0.0)
 				return Double.POSITIVE_INFINITY;
 

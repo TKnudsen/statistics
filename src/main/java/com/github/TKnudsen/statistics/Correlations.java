@@ -3,6 +3,7 @@ package com.github.TKnudsen.statistics;
 import java.util.Collection;
 import java.util.Objects;
 
+import org.apache.commons.math3.exception.DimensionMismatchException;
 import org.apache.commons.math3.stat.correlation.PearsonsCorrelation;
 import org.apache.commons.math3.stat.correlation.SpearmansCorrelation;
 
@@ -33,8 +34,21 @@ import org.apache.commons.math3.stat.correlation.SpearmansCorrelation;
  * </p>
  *
  * <p>
- * <b>Thread safety:</b> both correlation measures are held in
- * {@link ThreadLocal} instances -- one per thread, no contention.
+ * Error-handling contract matches {@link PearsonCorrelation} and
+ * {@link SpearmanCorrelation}: the array overloads return {@code Double.NaN}
+ * for a {@code null} array (rather than throwing), and a length mismatch
+ * throws {@link DimensionMismatchException} (rather than
+ * {@code IllegalArgumentException}). The collection overloads still throw
+ * {@link NullPointerException} for a {@code null} collection, since there is
+ * no array to fall back to a {@code NaN} for.
+ * </p>
+ *
+ * <p>
+ * <b>Thread safety:</b> {@code correlation(double[], double[])} on both
+ * Commons Math classes is a pure computation over the given arrays -- no
+ * instance state is populated or reused across calls -- so a fresh instance
+ * is created per call, exactly as {@link PearsonCorrelation} and
+ * {@link SpearmanCorrelation} already do.
  * </p>
  *
  * @since 2026
@@ -47,12 +61,6 @@ public class Correlations {
 	 * excluded.
 	 */
 	public static final int MIN_CORRELATION_SAMPLE_SIZE = 3;
-
-	private static final ThreadLocal<PearsonsCorrelation> PEARSON = ThreadLocal
-			.withInitial(PearsonsCorrelation::new);
-
-	private static final ThreadLocal<SpearmansCorrelation> SPEARMAN = ThreadLocal
-			.withInitial(SpearmansCorrelation::new);
 
 	private Correlations() {
 	}
@@ -68,15 +76,19 @@ public class Correlations {
 	 * @param values1     first collection; must not be null
 	 * @param values2     second collection; must not be null, must equal values1 in
 	 *                    size
-	 * @param minimumSize minimum number of elements required; must be &ge; 2
+	 * @param minimumSize minimum number of elements required; must be
+	 *                    &ge; {@link #MIN_CORRELATION_SAMPLE_SIZE}
 	 * @return average correlation in [-1, 1], or {@code Double.NaN} if undefined
-	 * @throws NullPointerException     if either collection is null
-	 * @throws IllegalArgumentException if collections differ in size
+	 * @throws NullPointerException      if either collection is null
+	 * @throws DimensionMismatchException if collections differ in size
+	 * @throws IllegalArgumentException  if {@code minimumSize} is below
+	 *                                    {@link #MIN_CORRELATION_SAMPLE_SIZE}
 	 */
 	public static double compute(Collection<? extends Number> values1, Collection<? extends Number> values2,
 			int minimumSize) {
+		validateMinimumSize(minimumSize);
 		int n = validateSameSize(values1, values2);
-		if (n < Math.max(3, minimumSize))
+		if (n < minimumSize)
 			return Double.NaN;
 
 		return compute(toArray(values1), toArray(values2));
@@ -93,15 +105,19 @@ public class Correlations {
 	 *                    size
 	 * @param pearson     include Pearson correlation
 	 * @param spearman    include Spearman correlation
-	 * @param minimumSize minimum number of elements required; must be &ge; 2
+	 * @param minimumSize minimum number of elements required; must be
+	 *                    &ge; {@link #MIN_CORRELATION_SAMPLE_SIZE}
 	 * @return correlation in [-1, 1], or {@code Double.NaN} if undefined
-	 * @throws NullPointerException     if either collection is null
-	 * @throws IllegalArgumentException if collections differ in size
+	 * @throws NullPointerException      if either collection is null
+	 * @throws DimensionMismatchException if collections differ in size
+	 * @throws IllegalArgumentException  if {@code minimumSize} is below
+	 *                                    {@link #MIN_CORRELATION_SAMPLE_SIZE}
 	 */
 	public static double compute(Collection<? extends Number> values1, Collection<? extends Number> values2,
 			boolean pearson, boolean spearman, int minimumSize) {
+		validateMinimumSize(minimumSize);
 		int n = validateSameSize(values1, values2);
-		if (n < Math.max(3, minimumSize))
+		if (n < minimumSize)
 			return Double.NaN;
 
 		double[] a1 = toArray(values1);
@@ -121,8 +137,8 @@ public class Correlations {
 	 * @param values2 second collection; must not be null, must equal values1 in
 	 *                size
 	 * @return Pearson correlation in [-1, 1], or {@code Double.NaN} if undefined
-	 * @throws NullPointerException     if either collection is null
-	 * @throws IllegalArgumentException if collections differ in size
+	 * @throws NullPointerException      if either collection is null
+	 * @throws DimensionMismatchException if collections differ in size
 	 */
 	public static double pearson(Collection<? extends Number> values1, Collection<? extends Number> values2) {
 		int n = validateSameSize(values1, values2);
@@ -139,8 +155,8 @@ public class Correlations {
 	 * @param values2 second collection; must not be null, must equal values1 in
 	 *                size
 	 * @return Spearman correlation in [-1, 1], or {@code Double.NaN} if undefined
-	 * @throws NullPointerException     if either collection is null
-	 * @throws IllegalArgumentException if collections differ in size
+	 * @throws NullPointerException      if either collection is null
+	 * @throws DimensionMismatchException if collections differ in size
 	 */
 	public static double spearman(Collection<? extends Number> values1, Collection<? extends Number> values2) {
 		int n = validateSameSize(values1, values2);
@@ -158,13 +174,16 @@ public class Correlations {
 	 * Computes the average of Pearson and Spearman correlations for two arrays.
 	 * Preferred over the collection overload when arrays are already available.
 	 *
-	 * @param a1 first array; must not be null, must equal a2 in length
-	 * @param a2 second array; must not be null, must equal a1 in length
-	 * @return average correlation in [-1, 1], or {@code Double.NaN} if undefined
-	 * @throws NullPointerException     if either array is null
-	 * @throws IllegalArgumentException if arrays differ in length
+	 * @param a1 first array; must equal a2 in length
+	 * @param a2 second array; must equal a1 in length
+	 * @return average correlation in [-1, 1], or {@code Double.NaN} if either
+	 *         array is null or the result is undefined
+	 * @throws DimensionMismatchException if arrays differ in length
 	 */
 	public static double compute(double[] a1, double[] a2) {
+		if (a1 == null || a2 == null)
+			return Double.NaN;
+
 		validateSameLength(a1, a2);
 		if (a1.length < 3)
 			return Double.NaN;
@@ -184,37 +203,43 @@ public class Correlations {
 	/**
 	 * Computes the Pearson correlation for two arrays of equal length.
 	 *
-	 * @param a1 first array; must not be null, must equal a2 in length
-	 * @param a2 second array; must not be null, must equal a1 in length
-	 * @return Pearson correlation in [-1, 1], or {@code Double.NaN} if undefined
-	 * @throws NullPointerException     if either array is null
-	 * @throws IllegalArgumentException if arrays differ in length
+	 * @param a1 first array; must equal a2 in length
+	 * @param a2 second array; must equal a1 in length
+	 * @return Pearson correlation in [-1, 1], or {@code Double.NaN} if either
+	 *         array is null or the result is undefined
+	 * @throws DimensionMismatchException if arrays differ in length
 	 */
 	public static double pearson(double[] a1, double[] a2) {
+		if (a1 == null || a2 == null)
+			return Double.NaN;
+
 		validateSameLength(a1, a2);
 
 		if (a1.length < 3)
 			return Double.NaN;
 
-		return PEARSON.get().correlation(a1, a2);
+		return new PearsonsCorrelation().correlation(a1, a2);
 	}
 
 	/**
 	 * Computes the Spearman correlation for two arrays of equal length.
 	 *
-	 * @param a1 first array; must not be null, must equal a2 in length
-	 * @param a2 second array; must not be null, must equal a1 in length
-	 * @return Spearman correlation in [-1, 1], or {@code Double.NaN} if undefined
-	 * @throws NullPointerException     if either array is null
-	 * @throws IllegalArgumentException if arrays differ in length
+	 * @param a1 first array; must equal a2 in length
+	 * @param a2 second array; must equal a1 in length
+	 * @return Spearman correlation in [-1, 1], or {@code Double.NaN} if either
+	 *         array is null or the result is undefined
+	 * @throws DimensionMismatchException if arrays differ in length
 	 */
 	public static double spearman(double[] a1, double[] a2) {
+		if (a1 == null || a2 == null)
+			return Double.NaN;
+
 		validateSameLength(a1, a2);
 
 		if (a1.length < 3)
 			return Double.NaN;
 
-		return SPEARMAN.get().correlation(a1, a2);
+		return new SpearmansCorrelation().correlation(a1, a2);
 	}
 
 	// -----------------------------------------------------------------------
@@ -230,11 +255,23 @@ public class Correlations {
 	}
 
 	/**
+	 * Validates that {@code minimumSize} is at least
+	 * {@link #MIN_CORRELATION_SAMPLE_SIZE}.
+	 *
+	 * @throws IllegalArgumentException if {@code minimumSize} is smaller
+	 */
+	private static void validateMinimumSize(int minimumSize) {
+		if (minimumSize < MIN_CORRELATION_SAMPLE_SIZE)
+			throw new IllegalArgumentException("Correlations: minimumSize must be >= " + MIN_CORRELATION_SAMPLE_SIZE
+					+ " (was " + minimumSize + ")");
+	}
+
+	/**
 	 * Validates that both collections are non-null and equal in size.
 	 *
 	 * @return the common size
-	 * @throws NullPointerException     if either collection is null
-	 * @throws IllegalArgumentException if sizes differ
+	 * @throws NullPointerException      if either collection is null
+	 * @throws DimensionMismatchException if sizes differ
 	 */
 	private static int validateSameSize(Collection<? extends Number> values1, Collection<? extends Number> values2) {
 		Objects.requireNonNull(values1, "values1 must not be null");
@@ -243,23 +280,19 @@ public class Correlations {
 		int n1 = values1.size();
 		int n2 = values2.size();
 		if (n1 != n2)
-			throw new IllegalArgumentException(
-					"Correlations: collections must be equal length (" + n1 + " vs " + n2 + ")");
+			throw new DimensionMismatchException(n1, n2);
 		return n1;
 	}
 
 	/**
-	 * Validates that both arrays are non-null and equal in length.
+	 * Validates that both arrays are equal in length. Callers are expected to
+	 * have already handled the null case (return {@code Double.NaN}), matching
+	 * {@link PearsonCorrelation}/{@link SpearmanCorrelation}.
 	 *
-	 * @throws NullPointerException     if either array is null
-	 * @throws IllegalArgumentException if lengths differ
+	 * @throws DimensionMismatchException if lengths differ
 	 */
 	private static void validateSameLength(double[] a1, double[] a2) {
-		Objects.requireNonNull(a1, "a1 must not be null");
-		Objects.requireNonNull(a2, "a2 must not be null");
-
 		if (a1.length != a2.length)
-			throw new IllegalArgumentException(
-					"Correlations: arrays must be equal length (" + a1.length + " vs " + a2.length + ")");
+			throw new DimensionMismatchException(a1.length, a2.length);
 	}
 }
