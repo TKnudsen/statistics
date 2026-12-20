@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: >-
+  If you use statistics, please cite this software using the metadata below.
+type: software
+title: "statistics: Java statistical utilities and Apache Commons Math wrappers"
+version: "0.1.0"
+doi: 10.5281/zenodo.25455007
+authors:
+  - family-names: "Bernard"
+    given-names: "Juergen"
+abstract: >-
+  statistics is a small Java library of statistical helpers and thin, uniform
+  wrappers around Apache Commons Math. It provides correlation measures
+  (Pearson, Spearman, and a blended variant with NaN handling and
+  minimum-sample gating), information-theoretic divergences (Kullback-Leibler,
+  Jensen-Shannon), diversity and concentration indices (Shannon entropy, Gini
+  coefficient, Simpson's index), chi-square statistic and distribution helpers,
+  and a uniform API over common hypothesis tests (t-test, one-way ANOVA,
+  chi-square, Kolmogorov-Smirnov, G-test). It targets Java 21.
+license: Apache-2.0
+repository-code: "https://github.com/TKnudsen/statistics"
+url: "https://github.com/TKnudsen/statistics"
+keywords:
+  - Java
+  - statistics
+  - correlation
+  - divergence
+  - entropy
+  - hypothesis testing
+  - research software
