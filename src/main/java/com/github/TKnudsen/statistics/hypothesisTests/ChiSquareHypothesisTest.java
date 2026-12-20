@@ -4,14 +4,14 @@ package com.github.TKnudsen.statistics.hypothesisTests;
  * Chi-square goodness-of-fit and independence tests.
  *
  * <p>
- * Distinct from {@link com.github.TKnudsen.statistics.ChiSquare}, which
+ * Distinct from {@link com.github.TKnudsen.statistics.distributions.ChiSquare}, which
  * computes the plain chi-square statistic/distribution rather than running a
  * full hypothesis test.
  * </p>
  *
  * @since 2026
  */
-public class ChiSquareTest {
+public class ChiSquareHypothesisTest {
 
 	private final org.apache.commons.math3.stat.inference.ChiSquareTest chiSquareTest = new org.apache.commons.math3.stat.inference.ChiSquareTest();
 

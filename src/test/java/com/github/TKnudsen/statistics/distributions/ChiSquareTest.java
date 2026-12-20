@@ -1,4 +1,4 @@
-package com.github.TKnudsen.statistics;
+package com.github.TKnudsen.statistics.distributions;
 
 import static org.junit.Assert.assertEquals;
 

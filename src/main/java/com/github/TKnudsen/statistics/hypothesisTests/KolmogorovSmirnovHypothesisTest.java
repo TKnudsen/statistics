@@ -8,7 +8,7 @@ import org.apache.commons.math3.distribution.RealDistribution;
  *
  * @since 2026
  */
-public class KolmogorovSmirnovTest {
+public class KolmogorovSmirnovHypothesisTest {
 
 	private final org.apache.commons.math3.stat.inference.KolmogorovSmirnovTest ksTest = new org.apache.commons.math3.stat.inference.KolmogorovSmirnovTest();
 

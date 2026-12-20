@@ -1,4 +1,4 @@
-package com.github.TKnudsen.statistics;
+package com.github.TKnudsen.statistics.diversity;
 
 import java.util.Collection;
 import java.util.Map;

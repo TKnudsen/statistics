@@ -6,7 +6,7 @@ package com.github.TKnudsen.statistics.hypothesisTests;
  *
  * @since 2026
  */
-public class GTest {
+public class GTestHypothesisTest {
 
 	private final org.apache.commons.math3.stat.inference.GTest gTest = new org.apache.commons.math3.stat.inference.GTest();
 

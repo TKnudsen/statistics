@@ -1,4 +1,4 @@
-package com.github.TKnudsen.statistics;
+package com.github.TKnudsen.statistics.distributions;
 
 import org.apache.commons.math3.distribution.ChiSquaredDistribution;
 

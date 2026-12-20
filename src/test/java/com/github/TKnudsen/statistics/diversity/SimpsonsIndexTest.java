@@ -1,4 +1,4 @@
-package com.github.TKnudsen.statistics;
+package com.github.TKnudsen.statistics.diversity;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;

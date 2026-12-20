@@ -9,11 +9,11 @@ import org.apache.commons.math3.stat.inference.OneWayAnova;
  *
  * @since 2013
  */
-public class AnovaTest {
+public class AnovaHypothesisTest {
 
 	private OneWayAnova anova;
 
-	public AnovaTest() {
+	public AnovaHypothesisTest() {
 		anova = new OneWayAnova();
 	}
 
