@@ -3,7 +3,7 @@
 A small Java library of statistical helpers and thin wrappers around
 [Apache Commons Math](https://commons.apache.org/proper/commons-math/).
 
-Maven coordinates: `com.github.tknudsen:statistics:0.1.0-SNAPSHOT`
+Maven coordinates: `com.github.tknudsen:statistics:0.1.0`
 
 ## Packages
 
